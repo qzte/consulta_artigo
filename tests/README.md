@@ -48,6 +48,9 @@ Esquecer um não parte nada de forma visível — no pior caso, o do
 `CACHE_NAME`, quem tem a app instalada fica preso à versão antiga e a
 correcção nunca lhe chega.
 
+O `v2.test.mjs` corre sobre a pasta `v2/` os mesmos testes de funções, e
+verifica a coerência da versão 2 (versões, bibliotecas, ficheiro único).
+
 ## O que **não** está coberto
 
 - Tudo o que precisa de browser: câmara, IndexedDB, service worker, impressão
