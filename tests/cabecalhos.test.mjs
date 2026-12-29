@@ -87,7 +87,7 @@ test('validarCabecalho() diz que os ficheiros estão trocados', () => {
   // O sintoma sem esta mensagem era "0 artigos" sem explicação nenhuma.
   const msgSuper = validarCabecalho(CAB_ARM, 'super');
   assert.match(msgSuper, /parece ser o de "Artigos"/);
-  assert.match(msgSuper, /Carrega-o no outro cartão/);
+  assert.match(msgSuper, /Escolhe-o no outro/);
 
   const msgArm = validarCabecalho(CAB_SUPER, 'arm');
   assert.match(msgArm, /parece ser o de "Supermercados"/);

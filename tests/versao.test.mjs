@@ -35,6 +35,7 @@ test('o ficheiro único existe e está actualizado', () => {
 test('todos os ficheiros da app estão no precache do sw.js', () => {
   const faltam = readdirSync(pasta)
     .filter(f => /\.(js|png)$/.test(f) && f !== 'sw.js')
+    .concat(readdirSync(pasta + 'fonts').filter(f => f.endsWith('.woff2')).map(f => 'fonts/' + f))
     .filter(f => !sw.includes(`'./${f}'`));
   assert.deepEqual(faltam, []);
 });
@@ -69,7 +70,8 @@ test('o nome no iPhone é o mesmo do manifest', () => {
 
 test('as licenças das bibliotecas acompanham os ficheiros', () => {
   for (const f of ['tesseract.js-LICENSE.md', 'zxing-browser-LICENSE.txt',
-                   'tesseract.min.js.LICENSE.txt', 'worker.min.js.LICENSE.txt']) {
+                   'tesseract.min.js.LICENSE.txt', 'worker.min.js.LICENSE.txt',
+                   'fonts/schibsted-grotesk-OFL.txt', 'fonts/instrument-sans-OFL.txt', 'fonts/dm-mono-OFL.txt']) {
     assert.ok(existsSync(pasta + f), `falta ${f}`);
   }
 });
