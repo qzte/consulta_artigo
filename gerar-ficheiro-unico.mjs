@@ -34,11 +34,14 @@ export function gerar() {
     if (/<\/script/i.test(codigo)) throw new Error(nome + ' tem "</script" e não pode ir dentro do HTML');
     return codigo;
   };
-  const icone = 'data:image/png;base64,' + readFileSync(join(PASTA, 'icon-192.png')).toString('base64');
+  const base64 = nome => readFileSync(join(PASTA, nome)).toString('base64');
 
   // Fora de um servidor a app não é instalável: o manifest não serve.
   trocar('<link rel="manifest" href="./manifest.json">\n', '');
-  trocar('"./icon-192.png"', `"${icone}"`);
+  trocar('"./icon-192.png"', `"data:image/png;base64,${base64('icon-192.png')}"`);
+  for (const f of readdirSync(join(PASTA, 'fonts')).filter(f => f.endsWith('.woff2'))) {
+    trocar(`"./fonts/${f}"`, `"data:font/woff2;base64,${base64('fonts/' + f)}"`);
+  }
   trocar('<script src="./qrcode.js"></script>', `<script>\n${semFecho('qrcode.js')}\n</script>`);
   const libs = A_PEDIDO.map(nome => `<script type="text/plain" data-lib="${nome}">${semFecho(nome)}</script>\n`).join('');
   // Antes do código da app, que é o último <script> da página.

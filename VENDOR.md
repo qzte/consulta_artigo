@@ -23,6 +23,20 @@ Licenças: `tesseract.js-LICENSE.md`, `zxing-browser-LICENSE.txt`,
 `tesseract.min.js.LICENSE.txt`, `worker.min.js.LICENSE.txt`, e o cabeçalho
 do próprio `qrcode.js`.
 
+## Tipos de letra
+
+Em `fonts/`, só com os caracteres latinos (chegam para português), tal como o
+Google Fonts os serve. Licença SIL OFL 1.1, em `fonts/*-OFL.txt`. No ficheiro
+único vão embutidos no HTML.
+
+| ficheiro | letra | para quê |
+| --- | --- | --- |
+| `schibsted-grotesk.woff2` | Schibsted Grotesk v7 | títulos |
+| `instrument-sans.woff2` | Instrument Sans v4 | texto |
+| `dm-mono.woff2` | DM Mono v16 | códigos e posições |
+
+A etiqueta impressa não as usa.
+
 ## Verificar que um ficheiro não foi tocado
 
 `tests/hash-bibliotecas.test.mjs` compara o SHA-256 dos cinco ficheiros

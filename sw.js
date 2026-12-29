@@ -8,7 +8,7 @@
 // já usa a app. O browser verifica este ficheiro a cada abertura; se mudou,
 // instala a versão nova em segundo plano e a página mostra o aviso
 // "Há uma versão nova". Sem mudar o nome, ninguém recebe nada.
-const CACHE_NAME = 'consulta-artigos-v2.1.0';
+const CACHE_NAME = 'consulta-artigos-v2.2.0';
 
 // Só se apagam caches antigas desta app (as da versão 1 incluídas): outras
 // páginas no mesmo domínio podem ter as suas.
@@ -25,6 +25,9 @@ const PRECACHE = [
   './icon-512.png',
   './icon-192-maskable.png',
   './icon-512-maskable.png',
+  './fonts/schibsted-grotesk.woff2',
+  './fonts/instrument-sans.woff2',
+  './fonts/dm-mono.woff2',
   './qrcode.js',
   './xlsx.full.min.js',
   './zxing-browser.min.js',
