@@ -17,7 +17,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+// APP=v2 aponta os mesmos testes para a app da pasta v2 (ver v2.test.mjs).
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', process.env.APP || '');
 
 export function lerIndexHtml() {
   return readFileSync(join(RAIZ, 'index.html'), 'utf8');
