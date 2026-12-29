@@ -1,8 +1,13 @@
 # Bibliotecas de terceiros
 
 Todas as bibliotecas que esta app usa estão **neste repositório**. Não há
-nenhuma a ser carregada de uma CDN, e isso é de propósito — ver as três
-razões no comentário das tags `<script>` do `index.html`.
+nenhuma a ser carregada de uma CDN, e isso é de propósito: um terceiro no
+caminho teria acesso aos ficheiros do armazém, há redes que bloqueiam CDNs,
+e assim tudo funciona sem rede desde a instalação.
+
+O `xlsx` não pode vir do npm: a última versão lá publicada (0.18.5) tem duas
+vulnerabilidades ao abrir um ficheiro preparado para isso (CVE-2023-30533 e
+CVE-2024-22363). As corrigidas só saem em `cdn.sheetjs.com`.
 
 | ficheiro | origem | versão | licença |
 | --- | --- | --- | --- |
@@ -59,31 +64,26 @@ cabeçalho de licença incluído — nunca teve uma fonte externa para comparar.
 ## Actualizar uma biblioteca
 
 1. `npm pack <pacote>@<versão nova>` e copiar o ficheiro por cima.
-2. Corrigir a versão **neste ficheiro e no comentário do `index.html`** —
-   há um teste que compara os dois e falha se ficarem a divergir.
+2. Corrigir a versão neste ficheiro.
 3. `sha256sum <ficheiro>` e substituir o hash correspondente em
    `tests/hash-bibliotecas.test.mjs` — sem isto, `npm test` falha por ter
    ficado a apontar para o hash da versão antiga.
-4. `npm test`.
+4. `node gerar-ficheiro-unico.mjs` e `npm test`.
 5. Abrir a app e usar mesmo a parte que depende da biblioteca (o scan, no
    caso do Tesseract e do ZXing; a etiqueta, no caso do qrcode). Os testes
    verificam sintaxe, coerência e integridade — não que a biblioteca faz o
    que deve.
 
-## O motor OCR (desde a v1.58.0)
+## Como são carregadas
 
-`tesseract-core-lstm.wasm.js` e `tesseract-core-simd-lstm.wasm.js` (o WASM
-do motor, com e sem SIMD — a escolha entre os dois é feita no dispositivo,
-por isso é preciso trazer as duas variantes) vão embutidos em base64 no
-`index.html`, tal como o `worker.min.js`. Um caminho relativo não seria
-carregável quando a página é aberta com `file://`, e o próprio Tesseract
-não dá para lhe apontar um `corePath` que sirva um ficheiro exacto sem que
-ele tente ainda assim ir buscá-lo por si — por isso o truque é diferente do
-do `worker.min.js`: `getCoreImportScriptsShim()` (no `index.html`)
-intercepta o `importScripts()` que o Tesseract faz para carregar o motor
-dentro do seu próprio worker, e serve-o a partir do que já está embutido,
-sem tocar em rede nenhuma. A deteção de SIMD continua a ser feita pelo
-próprio Tesseract — só muda de onde o ficheiro escolhido vem.
+O `index.html` só carrega logo o `qrcode.js`; as outras vêm a pedido
+(`carregarBiblioteca()`), a partir da cópia local do `sw.js`. O Tesseract
+escolhe no dispositivo qual dos dois motores usa (com ou sem SIMD), por isso
+são precisos os dois.
+
+No ficheiro único (`gerar-ficheiro-unico.mjs`) vão todas dentro do HTML.
+Como em `file://` um worker não pode importar ficheiros nem blobs da página,
+`urlWorkerTesseract()` mete o texto dos motores dentro do próprio worker.
 
 ## O que ainda vem de fora
 
@@ -92,8 +92,8 @@ continuam a ser descarregados pelo Tesseract de `cdn.jsdelivr.net`, na
 primeira vez que o OCR corre — ao contrário do motor, aqui não há como
 interceptar de forma tão simples (o pedido é um `fetch()` normal para um
 URL que o próprio Tesseract monta, não um `importScripts()` de um nome de
-ficheiro fixo). Ficam guardados em cache a partir daí (`handleAsset`, no
-`sw.js`), com o SHA-256 verificado contra `TESSERACT_CDN_HASHES` antes de
+ficheiro fixo). Ficam guardados em cache a partir daí (no
+`sw.js`), com o SHA-256 verificado contra `HASHES_CDN` antes de
 serem aceites.
 
 Ou seja: **os dados de idioma são a única parte da app que ainda exige ter

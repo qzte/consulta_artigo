@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', process.argv[2] || '');
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const problemas = [];
 
 function verificar(nome, codigo) {
