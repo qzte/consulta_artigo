@@ -13,7 +13,7 @@ a versão mais baixa que o `package.json` diz suportar.
 
 ## Como estão montados
 
-A app é um único `index.html` sem build nem módulos, por isso não há `import`
+O código da app está todo no `index.html`, sem módulos, por isso não há `import`
 que se lhe faça. O `harness.mjs` extrai do ficheiro **publicado** as funções
 pedidas, pelo nome, e avalia-as — os testes correm contra o código que vai
 mesmo para o ar.
@@ -42,14 +42,9 @@ falta em vez de deixar o teste passar sobre o vazio.
 | `sem-innerHTML-direto.test.mjs` | Toda a escrita em `innerHTML` no código próprio passa por `setHTML()` |
 
 O `versao.test.mjs` existe porque publicar uma versão significa mexer à mão em
-oito sítios (cabeçalho, changelog, `<title>`, meta description, rodapé, nome
-da cópia versionada, versão do `package.json` e `CACHE_NAME` do `sw.js`).
-Esquecer um não parte nada de forma visível — no pior caso, o do
-`CACHE_NAME`, quem tem a app instalada fica preso à versão antiga e a
-correcção nunca lhe chega.
-
-O `v2.test.mjs` corre sobre a pasta `v2/` os mesmos testes de funções, e
-verifica a coerência da versão 2 (versões, bibliotecas, ficheiro único).
+vários sítios (ver o `README.md` da raiz) e gerar o ficheiro único. Esquecer
+um não parte nada de forma visível — no pior caso, o do `CACHE_NAME`, quem tem
+a app instalada fica preso à versão antiga e a correcção nunca lhe chega.
 
 ## O que **não** está coberto
 

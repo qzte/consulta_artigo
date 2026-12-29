@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Junta a app toda num só HTML, que abre sem servidor (duplo clique):
 //
-//   node v2/gerar-ficheiro-unico.mjs
+//   node gerar-ficheiro-unico.mjs
 //
 // Escreve consulta_artigos_v<versão>.html nesta pasta e apaga o da versão
 // anterior. Correr depois de qualquer alteração ao index.html ou às
@@ -51,5 +51,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const html = gerar();
   for (const f of readdirSync(PASTA)) if (/^consulta_artigos_v.*\.html$/.test(f)) rmSync(join(PASTA, f));
   writeFileSync(join(PASTA, nome), html);
-  console.log(`v2/${nome}: ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB`);
+  console.log(`${nome}: ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB`);
 }

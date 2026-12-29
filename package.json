@@ -1,11 +1,11 @@
 {
   "name": "consulta-artigos",
-  "version": "1.60.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Consulta de armazém, posição, supermercados e caixas a partir dos ficheiros T_supermercados e Consumo. App de página única, sem build.",
   "type": "module",
   "scripts": {
-    "test": "node tests/verificar-sintaxe.mjs && node tests/verificar-sintaxe.mjs v2 && node --test tests/*.test.mjs"
+    "test": "node tests/verificar-sintaxe.mjs && node --test tests/*.test.mjs"
   },
   "engines": {
     "node": ">=20"
