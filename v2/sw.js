@@ -8,7 +8,7 @@
 // já usa a app. O browser verifica este ficheiro a cada abertura; se mudou,
 // instala a versão nova em segundo plano e a página mostra o aviso
 // "Há uma versão nova". Sem mudar o nome, ninguém recebe nada.
-const CACHE_NAME = 'consulta-artigos-v2.0.0';
+const CACHE_NAME = 'consulta-artigos-v2.0.1';
 
 // A versão 1 vive no mesmo endereço e tem as suas próprias caches
 // ("consulta-artigos-v1…"): só se apagam as que começam por isto.

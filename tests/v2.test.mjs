@@ -64,3 +64,9 @@ test('v2: um preço médio de 0 aparece como 0,00 € e um vazio como —', () =
   assert.equal(lerPreco(''), '—');
   assert.equal(lerPreco(' '), '—');
 });
+
+test('v2: o nome no iPhone é o mesmo do manifest', () => {
+  // O iPhone usa a meta tag, o Android o manifest.
+  const { short_name } = JSON.parse(readFileSync(pasta + 'manifest.json', 'utf8'));
+  assert.ok(index.includes(`<meta name="apple-mobile-web-app-title" content="${short_name}">`));
+});

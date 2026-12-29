@@ -2,11 +2,14 @@
 <html lang="pt">
 <head>
 <!--
-  Consulta de Artigos — v2.0.0
+  Consulta de Artigos — v2.0.1
   Semantic Versioning (https://semver.org)
 
   Changelog (o histórico da versão 1 está no index.html da raiz):
-  v2.0.0 (atual)
+  v2.0.1 (atual)
+    - fix: ao adicionar ao ecrã principal no iPhone, o nome sugerido era
+      "Artigos", igual ao da versão 1; passa a "Artigos 2"
+  v2.0.0
     - perf: as bibliotecas, os ícones e o motor OCR saem de dentro do HTML e
       só são carregados quando fazem falta (ver carregarBiblioteca)
     - perf: os dados já processados ficam guardados no dispositivo — reabrir
@@ -44,15 +47,15 @@
     embutidos no próprio HTML.
 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>Consulta de Artigos — v2.0.0</title>
-<meta name="description" content="Consulta de Artigos v2.0.0 — aplicação para consultar armazém, posição, supermercados e caixas a partir dos ficheiros T_supermercados e Consumo.">
+<title>Consulta de Artigos — v2.0.1</title>
+<meta name="description" content="Consulta de Artigos v2.0.1 — aplicação para consultar armazém, posição, supermercados e caixas a partir dos ficheiros T_supermercados e Consumo.">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1a4fa0">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Artigos">
+<meta name="apple-mobile-web-app-title" content="Artigos 2">
 <!-- Bibliotecas de terceiros: ver ../VENDOR.md. Só o qrcode (pequeno, e
      precisa de estar pronto quando se desenha uma etiqueta) é carregado
      logo; as outras vêm por carregarBiblioteca(), quando fazem falta. -->
@@ -417,7 +420,7 @@
   <h1>Consulta de Artigos</h1>
   <div class="sep"></div>
   <span class="subtitle">Armazém · Posição · Supermercados · Caixas</span>
-  <span class="version">v2.0.0</span>
+  <span class="version">v2.0.1</span>
 </header>
 
 <div class="container">
