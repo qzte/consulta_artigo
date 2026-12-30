@@ -7,7 +7,7 @@
   reconhece cada um pelas colunas e usa o mais recente de cada tipo.
 - Ao abrir, se a pasta mudou, carrega só o que for mais recente do que o que
   está em uso. Se não a conseguir ler, fica com os últimos dados guardados.
-- Se o browser exigir nova autorização, aparece o botão "Atualizar da pasta".
+- Se o browser exigir nova autorização, aparece o botão "Recarregar ficheiros".
 - Se faltar um dos ficheiros, diz qual.
 - Escolher um a um continua a funcionar; um ficheiro trocado vai para o sítio certo.
 - Se o ficheiro mais recente vier estragado mostra-se o erro; não se usa um
