@@ -23,6 +23,14 @@ O `index.html` sozinho não funciona fora do site: para isso é o ficheiro únic
 2. `node gerar-ficheiro-unico.mjs`
 3. `npm test` — falha se algum destes passos ficar por fazer.
 
+## Pasta dos ficheiros
+
+Escolhe-se a pasta e a app usa o `.xlsx` mais recente de cada tipo,
+reconhecido pelas colunas. No Chrome e no Edge do computador a pasta fica
+memorizada e é relida ao abrir a app; nos outros browsers escolhem-se os dois
+ficheiros de uma vez. O Chrome e o Edge não deixam escolher a própria pasta
+Transferências, Documentos ou Ambiente de trabalho: tem de ser uma dentro dela.
+
 ## Dados guardados no dispositivo
 
 Guardam-se os Excel e os dados já processados a partir deles; estes são

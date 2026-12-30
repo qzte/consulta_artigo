@@ -2,11 +2,16 @@
 <html lang="pt">
 <head>
 <!--
-  Consulta de Artigos — v2.2.0
+  Consulta de Artigos — v2.3.0
   Semantic Versioning (https://semver.org)
 
   Changelog (o da versão 1 está no histórico do git, no index.html da v1.60.0):
-  v2.2.0 (atual)
+  v2.3.0 (atual)
+    - feat: escolhe-se a pasta onde estão os Excel e a app encontra os dois
+      ficheiros. No Chrome e no Edge do computador a pasta fica memorizada e
+      os ficheiros mais recentes são carregados ao abrir a app
+    - change: um ficheiro escolhido no sítio do outro vai para o sítio certo
+  v2.2.0
     - change: aspeto novo. Os resultados passam a ser uma lista, e a ficha de
       cada artigo mostra a posição em letra grande, como numa etiqueta
     - change: no telemóvel os três modos ficam em baixo, à mão do polegar, e o
@@ -59,8 +64,8 @@
     ícones e as letras vão embutidos no próprio HTML.
 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>Consulta de Artigos — v2.2.0</title>
-<meta name="description" content="Consulta de Artigos v2.2.0 — aplicação para consultar armazém, posição, supermercados e caixas a partir dos ficheiros T_supermercados e Consumo.">
+<title>Consulta de Artigos — v2.3.0</title>
+<meta name="description" content="Consulta de Artigos v2.3.0 — aplicação para consultar armazém, posição, supermercados e caixas a partir dos ficheiros T_supermercados e Consumo.">
 <meta name="theme-color" content="#fefdfa">
 <link rel="icon" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
@@ -2667,6 +2672,8 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
 
   <p class="msg" id="ocr-msg" role="alert" hidden></p>
 
+  <p class="conta" id="pasta-aviso" role="status" hidden><span id="pasta-aviso-t"></span> <button type="button" class="lig" id="pasta-aviso-b" onclick="atualizarDaPasta(true)">Atualizar da pasta</button></p>
+
   <div id="auto-load-status" hidden>
     <p class="conta" role="status">A carregar dados guardados…</p>
     <div class="duas" aria-hidden="true">
@@ -2677,8 +2684,10 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
 
   <!-- ESCOLHA DOS FICHEIROS -->
   <div id="upload-section" class="entrada">
-    <h1>Escolhe os dois ficheiros Excel</h1>
+    <h1 id="entrada-t">Escolhe a pasta dos ficheiros Excel</h1>
     <p class="nota">Ficam guardados só neste dispositivo.</p>
+    <button type="button" class="btn" id="btn-pasta" onclick="escolherPasta()">Escolher pasta</button>
+    <input type="file" id="f-varios" accept=".xlsx" multiple onchange="loadVarios(this)" hidden>
     <ul class="fic">
       <li id="z-super">
         <div>
@@ -2686,7 +2695,7 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
           <p id="count-super">Supermercados e kanbans</p>
           <p class="erro" id="erro-super" role="alert" hidden></p>
         </div>
-        <button type="button" class="btn" onclick="document.getElementById('f-super').click()" aria-describedby="count-super">Escolher ficheiro</button>
+        <button type="button" class="btn btn--q" onclick="document.getElementById('f-super').click()" aria-describedby="count-super">Escolher ficheiro</button>
         <input type="file" id="f-super" accept=".xlsx" onchange="loadFile(this,'super')" hidden>
       </li>
       <li id="z-arm">
@@ -2695,7 +2704,7 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
           <p id="count-arm">Armazém e posições</p>
           <p class="erro" id="erro-arm" role="alert" hidden></p>
         </div>
-        <button type="button" class="btn" onclick="document.getElementById('f-arm').click()" aria-describedby="count-arm">Escolher ficheiro</button>
+        <button type="button" class="btn btn--q" onclick="document.getElementById('f-arm').click()" aria-describedby="count-arm">Escolher ficheiro</button>
         <input type="file" id="f-arm" accept=".xlsx" onchange="loadFile(this,'arm')" hidden>
       </li>
     </ul>
@@ -2714,14 +2723,16 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
   <dl class="fics">
     <div><dt>Supermercados</dt><dd id="fic-super"></dd></div>
     <div><dt>Artigos</dt><dd id="fic-arm"></dd></div>
+    <div id="fic-pasta-l" hidden><dt>Pasta</dt><dd id="fic-pasta"></dd></div>
   </dl>
   <p class="nota">Ficam guardados só neste dispositivo.</p>
   <div class="acoes">
+    <button type="button" class="btn btn--q" id="btn-atualizar" onclick="this.closest('dialog').close(); atualizarDaPasta(true)" hidden>Atualizar da pasta</button>
     <button type="button" class="btn btn--q" onclick="showUploadSection()">Trocar ficheiros</button>
     <button type="button" class="btn btn--q" onclick="esquecerFicheiros()">Esquecer ficheiros</button>
     <button type="button" class="btn" onclick="this.closest('dialog').close()">Fechar</button>
   </div>
-  <p class="nota fim">Consulta de Artigos <span class="version">v2.2.0</span></p>
+  <p class="nota fim">Consulta de Artigos <span class="version">v2.3.0</span></p>
 </dialog>
 
 <!-- LEITURA PELA CÂMARA -->
@@ -3433,43 +3444,263 @@ let superMap = {};   // cod → { nome, supermercados[], caixas[] }
 let armMap   = {};   // cod → { descArtigo, posicoes[] }
 let superLoaded = false, armLoaded = false;
 
+// Data de modificação dos ficheiros em uso. Serve para, ao reler a pasta, só
+// carregar o que for mais recente (0 = não se sabe).
+const modificado = { super: 0, arm: 0 };
+
 // ── File loading ───────────────────────────────────────
-function loadFile(input, tipo) {
+// Botão "Escolher ficheiro" de um dos dois tipos.
+async function loadFile(input, tipo) {
   const file = input.files[0];
-  // Repõe o valor do <input type=file> em qualquer saída desta função.
-  // Sem isto, escolher OUTRA VEZ o MESMO ficheiro (caso normal depois de
-  // "Trocar ficheiros", quando se voltou a exportar o Excel com o mesmo
-  // nome) não dispara o evento "change" — o browser considera que o valor
-  // não mudou — e a app parecia simplesmente ignorar o clique.
+  // Repõe o valor do <input type=file>. Sem isto, escolher OUTRA VEZ o MESMO
+  // ficheiro (caso normal quando se voltou a exportar o Excel com o mesmo
+  // nome) não dispara o evento "change" e a app parecia ignorar o clique.
   input.value = '';
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async e => {
-    const buffer = e.target.result;
+  if (!await prepararLeitor([tipo])) return;
+  let buffer;
+  try {
+    buffer = await file.arrayBuffer();
+  } catch (err) {
+    erroFicheiro(tipo, erroLeitura(file.name));
+    return;
+  }
+  // Se for o outro ficheiro, vai para o sítio dele em vez de dar erro. Se não
+  // for nenhum dos dois, usarFicheiro explica porquê.
+  const real = tipoDoFicheiro(buffer, tipo) || tipo;
+  // Quem escolheu os dois trocados já fica servido ao segundo: não falta nada.
+  const faltaOPedido = real !== tipo && !(jaCarregado(tipo) && !jaCarregado(real));
+  if (await usarFicheiro(buffer, real, file) && faltaOPedido) {
+    erroFicheiro(tipo, 'O ficheiro que escolheste é o de "' + NOME_TIPO[real] + '" e ficou aí. Escolhe agora o de "' + NOME_TIPO[tipo] + '".');
+  }
+}
+
+// Vários ficheiros de uma vez, nos browsers que não deixam escolher a pasta.
+async function loadVarios(input) {
+  const files = [...input.files];
+  input.value = '';
+  if (!files.length) return;
+  const { vistos } = await comBotaoOcupado(() => carregarVarios(files));
+  for (const tipo of ['super', 'arm']) {
+    if (!vistos.has(tipo) && !jaCarregado(tipo)) erroFicheiro(tipo, 'Não estava entre os ficheiros que escolheste.');
+  }
+}
+
+function jaCarregado(tipo) { return tipo === 'super' ? superLoaded : armLoaded; }
+
+function erroLeitura(nome) {
+  return 'Não foi possível ler o ficheiro "' + nome + '". Verifica se ainda está acessível e tenta outra vez.';
+}
+
+async function prepararLeitor(tipos) {
+  try {
+    await carregarBiblioteca('xlsx.full.min.js');
+    return true;
+  } catch (err) {
+    for (const tipo of tipos) erroFicheiro(tipo, 'Não foi possível carregar o leitor de Excel. Liga-te à internet e tenta outra vez.');
+    return false;
+  }
+}
+
+// Só se guarda no dispositivo se a leitura correu bem: guardar um ficheiro
+// que a app não consegue interpretar faria com que TODOS os arranques
+// seguintes falhassem a retomar.
+async function usarFicheiro(buffer, tipo, file) {
+  if (!processFileBuffer(buffer, tipo, file.name)) return false;
+  modificado[tipo] = file.lastModified;
+  await guardarFicheiroDB(tipo, buffer, file.name);
+  return true;
+}
+
+// Fica só com os .xlsx, do mais recente para o mais antigo. Os "~$…" são os
+// ficheiros temporários que o Excel cria enquanto tem um documento aberto.
+function escolherExcel(files) {
+  return files
+    .filter(f => /\.xlsx$/i.test(f.name) && !/^(~\$|\.)/.test(f.name))
+    .sort((a, b) => b.lastModified - a.lastModified);
+}
+
+// Procura os dois ficheiros numa lista e carrega o mais recente de cada tipo.
+// Se esse vier estragado mostra-se o erro — não se passa a um mais antigo,
+// que deixava a pessoa a ver dados velhos sem saber.
+// soNovos: ignora os que não forem mais recentes do que os que estão em uso.
+async function carregarVarios(files, soNovos) {
+  const vistos = new Set();
+  const res = { vistos, novos: 0, falhou: false };
+  if (!await prepararLeitor(['super', 'arm'])) { res.falhou = true; return res; }
+  for (const tipo of ['super', 'arm']) erroFicheiro(tipo, '');
+  for (const file of escolherExcel(files)) {
+    // Vêm por ordem: daqui para a frente são todos mais antigos.
+    const interessa = t => !vistos.has(t) && !(soNovos && jaCarregado(t) && file.lastModified <= modificado[t]);
+    if (!['super', 'arm'].some(interessa)) break;
+    // A leitura do Excel é síncrona: deixa o browser respirar entre ficheiros.
+    await new Promise(r => setTimeout(r));
+    let buffer;
     try {
-      await carregarBiblioteca('xlsx.full.min.js');
+      buffer = await file.arrayBuffer();
     } catch (err) {
-      erroFicheiro(tipo, 'Não foi possível carregar o leitor de Excel. Liga-te à internet e tenta outra vez.');
+      console.warn('Não foi possível ler ' + file.name, err);
+      res.falhou = true;
+      continue;
+    }
+    const tipo = tipoDoFicheiro(buffer);
+    if (!tipo || !interessa(tipo)) continue;
+    vistos.add(tipo);
+    if (await usarFicheiro(buffer, tipo, file)) res.novos++;
+    else res.falhou = true;
+  }
+  // Carregar um dos ficheiros pode ter fechado este ecrã com o erro do outro.
+  if (document.querySelector('#upload-section .erro:not([hidden])')) showUploadSection();
+  return res;
+}
+
+async function comBotaoOcupado(fn) {
+  const btn = document.getElementById('btn-pasta');
+  const texto = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'A ler os ficheiros…';
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = texto;
+  }
+}
+
+// ── Pasta dos ficheiros ─────────────────────────────────
+// O browser deixa guardar a referência da pasta (chave 'pasta' no IndexedDB)
+// e voltar a lê-la noutro dia, se a pessoa autorizar. Só o Chrome e o Edge
+// têm isto; nos outros escolhem-se os dois ficheiros de uma vez.
+const TEM_PASTA = 'showDirectoryPicker' in window;
+let pasta = null;   // { handle, assinatura }
+let aLerPasta = false;
+
+async function escolherPasta() {
+  if (!TEM_PASTA) { document.getElementById('f-varios').click(); return; }
+  if (aLerPasta) return;
+  let handle;
+  try {
+    handle = await window.showDirectoryPicker({ id: 'excel', mode: 'read' });
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      console.warn('Não foi possível escolher a pasta:', err);
+      document.getElementById('f-varios').click();
+    }
+    return;
+  }
+  pasta = { handle, assinatura: '' };
+  mostrarPasta();
+  avisoPasta('');
+  aLerPasta = true;
+  try {
+    await comBotaoOcupado(async () => {
+      const files = await ficheirosDaPasta(handle);
+      const { vistos, falhou } = await carregarVarios(files);
+      for (const tipo of ['super', 'arm']) {
+        if (!falhou && !vistos.has(tipo)) erroFicheiro(tipo, 'Não encontrei este ficheiro na pasta "' + handle.name + '".');
+      }
+      if (falhou && !document.querySelector('#upload-section .erro:not([hidden])')) avisoPasta('Alguns ficheiros da pasta "' + handle.name + '" não puderam ser lidos.', true);
+      if (!falhou) pasta.assinatura = assinaturaPasta(files);
+    });
+  } catch (err) {
+    console.warn('Não foi possível ler a pasta:', err);
+    avisoPasta('Não foi possível ler a pasta "' + handle.name + '".', true);
+  } finally {
+    aLerPasta = false;
+  }
+  await guardarPastaDB();
+}
+
+async function ficheirosDaPasta(handle) {
+  const files = [];
+  for await (const item of handle.values()) {
+    if (item.kind === 'file' && /\.xlsx$/i.test(item.name)) files.push(await item.getFile());
+  }
+  return escolherExcel(files);
+}
+
+// Muda se algum Excel da pasta for acrescentado, trocado ou apagado. Evita
+// abrir os ficheiros quando está tudo na mesma.
+function assinaturaPasta(files) {
+  return files.map(f => [f.name, f.lastModified, f.size].join('|')).sort().join('\n');
+}
+
+// Relê a pasta memorizada. Sem clique (ao abrir a app) o browser não deixa
+// pedir autorização: se ela faltar, fica o botão para a pessoa a dar.
+async function atualizarDaPasta(comClique) {
+  if (!pasta || aLerPasta) return;
+  aLerPasta = true;
+  const nome = '"' + pasta.handle.name + '"';
+  try {
+    const modo = { mode: 'read' };
+    let perm = await pasta.handle.queryPermission(modo);
+    if (perm !== 'granted' && comClique) perm = await pasta.handle.requestPermission(modo);
+    if (perm !== 'granted') {
+      avisoPasta(comClique ? 'Sem autorização para ler a pasta ' + nome + '.' : 'Para procurar ficheiros mais recentes na pasta ' + nome + ':', true);
       return;
     }
-    // Só se guarda no dispositivo se a leitura correu bem: guardar um
-    // ficheiro que a app não consegue interpretar faria com que TODOS os
-    // arranques seguintes falhassem a retomar, sem forma óbvia de sair
-    // disso a não ser "Esquecer ficheiros".
-    if (!processFileBuffer(buffer, tipo, file.name)) return;
-    // Guarda os bytes originais no dispositivo (IndexedDB) para a próxima
-    // vez que a app abrir não ser preciso voltar a pedir este ficheiro —
-    // ver secção "Persistência local (IndexedDB)". Isto substitui
-    // automaticamente o que estivesse guardado antes para este tipo.
-    guardarFicheiroDB(tipo, buffer, file.name);
-  };
-  // Sem este onerror, uma falha de leitura (ficheiro removido da pen a
-  // meio, permissões, ficheiro corrompido) não dava sinal nenhum: a app
-  // ficava exatamente na mesma, como se nada tivesse sido clicado.
-  reader.onerror = () => {
-    erroFicheiro(tipo, 'Não foi possível ler o ficheiro "' + file.name + '". Verifica se ainda está acessível e tenta outra vez.');
-  };
-  reader.readAsArrayBuffer(file);
+    const files = await ficheirosDaPasta(pasta.handle);
+    const assinatura = assinaturaPasta(files);
+    if (!comClique && superLoaded && armLoaded && assinatura === pasta.assinatura) { avisoPasta(''); return; }
+    avisoPasta('A atualizar da pasta ' + nome + '…');
+    const { novos, falhou } = await carregarVarios(files, true);
+    if (falhou) { avisoPasta('Alguns ficheiros da pasta ' + nome + ' não puderam ser lidos.', true); return; }
+    pasta.assinatura = assinatura;
+    await guardarPastaDB();
+    if (novos) avisoPasta('Ficheiros atualizados da pasta ' + nome + '.', false, true);
+    else avisoPasta(comClique ? 'Não há ficheiros mais recentes na pasta ' + nome + '.' : '', false, true);
+  } catch (err) {
+    // Pasta apagada ou mudada de sítio, pen retirada, rede em baixo…
+    console.warn('Não foi possível ler a pasta:', err);
+    avisoPasta('Não foi possível ler a pasta ' + nome + '.' + (superLoaded && armLoaded ? ' Continuam os últimos dados guardados.' : ''), true);
+  } finally {
+    aLerPasta = false;
+  }
+}
+
+let avisoPastaTimer;
+function avisoPasta(texto, comBotao, passageiro) {
+  clearTimeout(avisoPastaTimer);
+  document.getElementById('pasta-aviso-t').textContent = texto;
+  document.getElementById('pasta-aviso-b').hidden = !comBotao;
+  document.getElementById('pasta-aviso').hidden = !texto;
+  if (texto && passageiro) avisoPastaTimer = setTimeout(avisoPasta, 6000, '');
+}
+
+function mostrarPasta() {
+  document.getElementById('fic-pasta').textContent = pasta.handle.name;
+  document.getElementById('fic-pasta-l').hidden = false;
+  document.getElementById('btn-atualizar').hidden = false;
+}
+
+async function guardarPastaDB() {
+  try {
+    const db = await abrirFicheirosDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(pasta, 'pasta');
+      tx.oncomplete = resolve;
+      tx.onerror    = () => reject(tx.error);
+    });
+    db.close();
+  } catch (err) {
+    console.warn('Não foi possível memorizar a pasta:', err);
+  }
+}
+
+async function abrirApp() {
+  if (!TEM_PASTA) {
+    document.getElementById('entrada-t').textContent = 'Escolhe os dois ficheiros Excel';
+    document.getElementById('btn-pasta').textContent = 'Escolher os dois ficheiros';
+  }
+  await tentarCarregarGuardado();
+  if (!TEM_PASTA) return;
+  // Enquanto se lia o dispositivo a pessoa pode já ter escolhido outra.
+  const guardada = await lerFicheiroDB('pasta');
+  if (!guardada || pasta) return;
+  pasta = guardada;
+  mostrarPasta();
+  await atualizarDaPasta(false);
 }
 
 // Interpreta os bytes de um ficheiro .xlsx (ler as linhas, encontrar o
@@ -3494,10 +3725,7 @@ function processFileBuffer(buffer, tipo, fname) {
     erroFicheiro(tipo, 'Não foi possível abrir "' + fname + '" como ficheiro Excel (.xlsx). Verifica o formato do ficheiro.');
     return false;
   }
-  let hRow  = -1;
-  for (let i = 0; i < Math.min(10, raw.length); i++) {
-    if (raw[i].filter(c => String(c).trim().length > 2).length > 3) { hRow = i; break; }
-  }
+  const hRow = linhaCabecalho(raw);
   if (hRow === -1) { erroFicheiro(tipo, 'Não foi possível ler o ficheiro. Verifique o formato.'); return false; }
   const headers = raw[hRow].map(c => String(c).trim());
   const rows    = raw.slice(hRow + 1).filter(r => r.some(c => String(c).trim()));
@@ -3523,6 +3751,27 @@ function processFileBuffer(buffer, tipo, fname) {
   if (tipo === 'super') processSuperFile(headers, rows, fname);
   else                  processArmFile(headers, rows, fname);
   return true;
+}
+
+// Índice da linha do cabeçalho, ou -1.
+function linhaCabecalho(raw) {
+  return raw.slice(0, 10).findIndex(r => r.filter(c => String(c).trim().length > 2).length > 3);
+}
+
+// De que tipo é um ficheiro, visto só pelas primeiras linhas: 'super', 'arm'
+// ou undefined. preferido desempata, se as colunas servirem para os dois.
+function tipoDoFicheiro(buffer, preferido) {
+  try {
+    const wb  = XLSX.read(buffer, { type: 'array', sheetRows: 10 });
+    const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    return tipoDoCabecalho((raw[linhaCabecalho(raw)] || []).map(c => String(c).trim()), preferido);
+  } catch (err) {
+    return undefined;
+  }
+}
+
+function tipoDoCabecalho(headers, preferido) {
+  return [preferido, 'super', 'arm'].find(tipo => tipo && !validarCabecalho(headers, tipo));
 }
 
 // Colunas mínimas que cada ficheiro tem obrigatoriamente de ter para a app
@@ -3861,8 +4110,8 @@ async function guardarFicheiroDB(tipo, arrayBuffer, fname) {
     await new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, 'readwrite');
       const store = tx.objectStore(DB_STORE);
-      store.put({ arrayBuffer, fname }, tipo);
-      store.put({ mapa: tipo === 'super' ? superMap : armMap, fname, versao: versaoDaApp() }, tipo + '-dados');
+      store.put({ arrayBuffer, fname, modificado: modificado[tipo] }, tipo);
+      store.put({ mapa: tipo === 'super' ? superMap : armMap, fname, modificado: modificado[tipo], versao: versaoDaApp() }, tipo + '-dados');
       tx.oncomplete = resolve;
       tx.onerror    = () => reject(tx.error);
     });
@@ -3945,6 +4194,7 @@ async function tentarCarregarGuardado() {
     for (const tipo of ['super', 'arm']) {
       const dados = await lerFicheiroDB(tipo + '-dados', origem);
       if (dados && dados.versao === versaoDaApp()) {
+        modificado[tipo] = dados.modificado || 0;
         aplicarDados(tipo, dados.mapa, dados.fname);
         continue;
       }
@@ -3960,6 +4210,7 @@ async function tentarCarregarGuardado() {
     // com ficheiros grandes.
     await new Promise(requestAnimationFrame);
     for (const [tipo, reg] of porLer) {
+      modificado[tipo] = reg.modificado || 0;
       // Se um ficheiro guardado já não for legível apaga-se o registo —
       // senão o mesmo aviso voltava a aparecer em todos os arranques.
       if (processFileBuffer(reg.arrayBuffer, tipo, reg.fname)) await guardarFicheiroDB(tipo, reg.arrayBuffer, reg.fname);
@@ -3978,13 +4229,13 @@ async function tentarCarregarGuardado() {
 // forma mais segura de repor todo o estado em memória (superMap, armMap,
 // modo de pesquisa, etc.) sem ter de o fazer campo a campo.
 async function esquecerFicheiros() {
-  const confirmado = confirm('Esquecer os ficheiros guardados neste dispositivo? Da próxima vez vai ser preciso carregá-los outra vez.');
+  const confirmado = confirm('Esquecer os ficheiros guardados neste dispositivo e a pasta escolhida? Da próxima vez vai ser preciso carregá-los outra vez.');
   if (!confirmado) return;
   await apagarFicheirosDB();
   location.reload();
 }
 
-window.addEventListener('DOMContentLoaded', tentarCarregarGuardado);
+window.addEventListener('DOMContentLoaded', abrirApp);
 
 
 // Mostra, por baixo do nome do ficheiro, porque é que ele não serviu. Se a
@@ -4004,7 +4255,6 @@ function markLoaded(tipo, fname, info) {
   // ficheiro sem ter de "Esquecer ficheiros" e voltar a carregar os dois.
   const btn = document.querySelector('#z-' + tipo + ' .btn');
   btn.textContent = 'Trocar';
-  btn.classList.add('btn--q');
   erroFicheiro(tipo, '');
 }
 

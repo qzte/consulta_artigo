@@ -36,6 +36,7 @@ falta em vez de deixar o teste passar sobre o vazio.
 | `caixas-por-servico.test.mjs` | Agregação e filtragem das caixas por serviço, totais por supermercado |
 | `etiqueta.test.mjs` | Regras da etiqueta impressa: cor por stockável/zona, conteúdo do QR, formato do preço |
 | `sort-supermercados.test.mjs` | Ordenação alfabética dos supermercados |
+| `pasta.test.mjs` | Escolha dos ficheiros de uma pasta: filtro, ordem e reconhecimento pelas colunas |
 | `versao.test.mjs` | Coerência de uma versão publicada (ver abaixo) |
 | `verificar-sintaxe.mjs` | O `<script>` do `index.html` e o `sw.js` compilam |
 | `hash-bibliotecas.test.mjs` | SHA-256 das bibliotecas vendorizadas contra hashes fixos (ver VENDOR.md) |

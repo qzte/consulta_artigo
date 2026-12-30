@@ -2,11 +2,16 @@
 <html lang="pt">
 <head>
 <!--
-  Consulta de Artigos — v2.2.0
+  Consulta de Artigos — v2.3.0
   Semantic Versioning (https://semver.org)
 
   Changelog (o da versão 1 está no histórico do git, no index.html da v1.60.0):
-  v2.2.0 (atual)
+  v2.3.0 (atual)
+    - feat: escolhe-se a pasta onde estão os Excel e a app encontra os dois
+      ficheiros. No Chrome e no Edge do computador a pasta fica memorizada e
+      os ficheiros mais recentes são carregados ao abrir a app
+    - change: um ficheiro escolhido no sítio do outro vai para o sítio certo
+  v2.2.0
     - change: aspeto novo. Os resultados passam a ser uma lista, e a ficha de
       cada artigo mostra a posição em letra grande, como numa etiqueta
     - change: no telemóvel os três modos ficam em baixo, à mão do polegar, e o
@@ -59,8 +64,8 @@
     ícones e as letras vão embutidos no próprio HTML.
 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>Consulta de Artigos — v2.2.0</title>
-<meta name="description" content="Consulta de Artigos v2.2.0 — aplicação para consultar armazém, posição, supermercados e caixas a partir dos ficheiros T_supermercados e Consumo.">
+<title>Consulta de Artigos — v2.3.0</title>
+<meta name="description" content="Consulta de Artigos v2.3.0 — aplicação para consultar armazém, posição, supermercados e caixas a partir dos ficheiros T_supermercados e Consumo.">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#fefdfa">
 <link rel="icon" href="./icon-192.png">
@@ -365,6 +370,8 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
 
   <p class="msg" id="ocr-msg" role="alert" hidden></p>
 
+  <p class="conta" id="pasta-aviso" role="status" hidden><span id="pasta-aviso-t"></span> <button type="button" class="lig" id="pasta-aviso-b" onclick="atualizarDaPasta(true)">Atualizar da pasta</button></p>
+
   <div id="auto-load-status" hidden>
     <p class="conta" role="status">A carregar dados guardados…</p>
     <div class="duas" aria-hidden="true">
@@ -375,8 +382,10 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
 
   <!-- ESCOLHA DOS FICHEIROS -->
   <div id="upload-section" class="entrada">
-    <h1>Escolhe os dois ficheiros Excel</h1>
+    <h1 id="entrada-t">Escolhe a pasta dos ficheiros Excel</h1>
     <p class="nota">Ficam guardados só neste dispositivo.</p>
+    <button type="button" class="btn" id="btn-pasta" onclick="escolherPasta()">Escolher pasta</button>
+    <input type="file" id="f-varios" accept=".xlsx" multiple onchange="loadVarios(this)" hidden>
     <ul class="fic">
       <li id="z-super">
         <div>
@@ -384,7 +393,7 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
           <p id="count-super">Supermercados e kanbans</p>
           <p class="erro" id="erro-super" role="alert" hidden></p>
         </div>
-        <button type="button" class="btn" onclick="document.getElementById('f-super').click()" aria-describedby="count-super">Escolher ficheiro</button>
+        <button type="button" class="btn btn--q" onclick="document.getElementById('f-super').click()" aria-describedby="count-super">Escolher ficheiro</button>
         <input type="file" id="f-super" accept=".xlsx" onchange="loadFile(this,'super')" hidden>
       </li>
       <li id="z-arm">
@@ -393,7 +402,7 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
           <p id="count-arm">Armazém e posições</p>
           <p class="erro" id="erro-arm" role="alert" hidden></p>
         </div>
-        <button type="button" class="btn" onclick="document.getElementById('f-arm').click()" aria-describedby="count-arm">Escolher ficheiro</button>
+        <button type="button" class="btn btn--q" onclick="document.getElementById('f-arm').click()" aria-describedby="count-arm">Escolher ficheiro</button>
         <input type="file" id="f-arm" accept=".xlsx" onchange="loadFile(this,'arm')" hidden>
       </li>
     </ul>
@@ -412,14 +421,16 @@ dialog { border: 0; color: var(--color-ink); background: var(--color-branco); } 
   <dl class="fics">
     <div><dt>Supermercados</dt><dd id="fic-super"></dd></div>
     <div><dt>Artigos</dt><dd id="fic-arm"></dd></div>
+    <div id="fic-pasta-l" hidden><dt>Pasta</dt><dd id="fic-pasta"></dd></div>
   </dl>
   <p class="nota">Ficam guardados só neste dispositivo.</p>
   <div class="acoes">
+    <button type="button" class="btn btn--q" id="btn-atualizar" onclick="this.closest('dialog').close(); atualizarDaPasta(true)" hidden>Atualizar da pasta</button>
     <button type="button" class="btn btn--q" onclick="showUploadSection()">Trocar ficheiros</button>
     <button type="button" class="btn btn--q" onclick="esquecerFicheiros()">Esquecer ficheiros</button>
     <button type="button" class="btn" onclick="this.closest('dialog').close()">Fechar</button>
   </div>
-  <p class="nota fim">Consulta de Artigos <span class="version">v2.2.0</span></p>
+  <p class="nota fim">Consulta de Artigos <span class="version">v2.3.0</span></p>
 </dialog>
 
 <!-- LEITURA PELA CÂMARA -->
@@ -533,43 +544,263 @@ let superMap = {};   // cod → { nome, supermercados[], caixas[] }
 let armMap   = {};   // cod → { descArtigo, posicoes[] }
 let superLoaded = false, armLoaded = false;
 
+// Data de modificação dos ficheiros em uso. Serve para, ao reler a pasta, só
+// carregar o que for mais recente (0 = não se sabe).
+const modificado = { super: 0, arm: 0 };
+
 // ── File loading ───────────────────────────────────────
-function loadFile(input, tipo) {
+// Botão "Escolher ficheiro" de um dos dois tipos.
+async function loadFile(input, tipo) {
   const file = input.files[0];
-  // Repõe o valor do <input type=file> em qualquer saída desta função.
-  // Sem isto, escolher OUTRA VEZ o MESMO ficheiro (caso normal depois de
-  // "Trocar ficheiros", quando se voltou a exportar o Excel com o mesmo
-  // nome) não dispara o evento "change" — o browser considera que o valor
-  // não mudou — e a app parecia simplesmente ignorar o clique.
+  // Repõe o valor do <input type=file>. Sem isto, escolher OUTRA VEZ o MESMO
+  // ficheiro (caso normal quando se voltou a exportar o Excel com o mesmo
+  // nome) não dispara o evento "change" e a app parecia ignorar o clique.
   input.value = '';
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async e => {
-    const buffer = e.target.result;
+  if (!await prepararLeitor([tipo])) return;
+  let buffer;
+  try {
+    buffer = await file.arrayBuffer();
+  } catch (err) {
+    erroFicheiro(tipo, erroLeitura(file.name));
+    return;
+  }
+  // Se for o outro ficheiro, vai para o sítio dele em vez de dar erro. Se não
+  // for nenhum dos dois, usarFicheiro explica porquê.
+  const real = tipoDoFicheiro(buffer, tipo) || tipo;
+  // Quem escolheu os dois trocados já fica servido ao segundo: não falta nada.
+  const faltaOPedido = real !== tipo && !(jaCarregado(tipo) && !jaCarregado(real));
+  if (await usarFicheiro(buffer, real, file) && faltaOPedido) {
+    erroFicheiro(tipo, 'O ficheiro que escolheste é o de "' + NOME_TIPO[real] + '" e ficou aí. Escolhe agora o de "' + NOME_TIPO[tipo] + '".');
+  }
+}
+
+// Vários ficheiros de uma vez, nos browsers que não deixam escolher a pasta.
+async function loadVarios(input) {
+  const files = [...input.files];
+  input.value = '';
+  if (!files.length) return;
+  const { vistos } = await comBotaoOcupado(() => carregarVarios(files));
+  for (const tipo of ['super', 'arm']) {
+    if (!vistos.has(tipo) && !jaCarregado(tipo)) erroFicheiro(tipo, 'Não estava entre os ficheiros que escolheste.');
+  }
+}
+
+function jaCarregado(tipo) { return tipo === 'super' ? superLoaded : armLoaded; }
+
+function erroLeitura(nome) {
+  return 'Não foi possível ler o ficheiro "' + nome + '". Verifica se ainda está acessível e tenta outra vez.';
+}
+
+async function prepararLeitor(tipos) {
+  try {
+    await carregarBiblioteca('xlsx.full.min.js');
+    return true;
+  } catch (err) {
+    for (const tipo of tipos) erroFicheiro(tipo, 'Não foi possível carregar o leitor de Excel. Liga-te à internet e tenta outra vez.');
+    return false;
+  }
+}
+
+// Só se guarda no dispositivo se a leitura correu bem: guardar um ficheiro
+// que a app não consegue interpretar faria com que TODOS os arranques
+// seguintes falhassem a retomar.
+async function usarFicheiro(buffer, tipo, file) {
+  if (!processFileBuffer(buffer, tipo, file.name)) return false;
+  modificado[tipo] = file.lastModified;
+  await guardarFicheiroDB(tipo, buffer, file.name);
+  return true;
+}
+
+// Fica só com os .xlsx, do mais recente para o mais antigo. Os "~$…" são os
+// ficheiros temporários que o Excel cria enquanto tem um documento aberto.
+function escolherExcel(files) {
+  return files
+    .filter(f => /\.xlsx$/i.test(f.name) && !/^(~\$|\.)/.test(f.name))
+    .sort((a, b) => b.lastModified - a.lastModified);
+}
+
+// Procura os dois ficheiros numa lista e carrega o mais recente de cada tipo.
+// Se esse vier estragado mostra-se o erro — não se passa a um mais antigo,
+// que deixava a pessoa a ver dados velhos sem saber.
+// soNovos: ignora os que não forem mais recentes do que os que estão em uso.
+async function carregarVarios(files, soNovos) {
+  const vistos = new Set();
+  const res = { vistos, novos: 0, falhou: false };
+  if (!await prepararLeitor(['super', 'arm'])) { res.falhou = true; return res; }
+  for (const tipo of ['super', 'arm']) erroFicheiro(tipo, '');
+  for (const file of escolherExcel(files)) {
+    // Vêm por ordem: daqui para a frente são todos mais antigos.
+    const interessa = t => !vistos.has(t) && !(soNovos && jaCarregado(t) && file.lastModified <= modificado[t]);
+    if (!['super', 'arm'].some(interessa)) break;
+    // A leitura do Excel é síncrona: deixa o browser respirar entre ficheiros.
+    await new Promise(r => setTimeout(r));
+    let buffer;
     try {
-      await carregarBiblioteca('xlsx.full.min.js');
+      buffer = await file.arrayBuffer();
     } catch (err) {
-      erroFicheiro(tipo, 'Não foi possível carregar o leitor de Excel. Liga-te à internet e tenta outra vez.');
+      console.warn('Não foi possível ler ' + file.name, err);
+      res.falhou = true;
+      continue;
+    }
+    const tipo = tipoDoFicheiro(buffer);
+    if (!tipo || !interessa(tipo)) continue;
+    vistos.add(tipo);
+    if (await usarFicheiro(buffer, tipo, file)) res.novos++;
+    else res.falhou = true;
+  }
+  // Carregar um dos ficheiros pode ter fechado este ecrã com o erro do outro.
+  if (document.querySelector('#upload-section .erro:not([hidden])')) showUploadSection();
+  return res;
+}
+
+async function comBotaoOcupado(fn) {
+  const btn = document.getElementById('btn-pasta');
+  const texto = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'A ler os ficheiros…';
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = texto;
+  }
+}
+
+// ── Pasta dos ficheiros ─────────────────────────────────
+// O browser deixa guardar a referência da pasta (chave 'pasta' no IndexedDB)
+// e voltar a lê-la noutro dia, se a pessoa autorizar. Só o Chrome e o Edge
+// têm isto; nos outros escolhem-se os dois ficheiros de uma vez.
+const TEM_PASTA = 'showDirectoryPicker' in window;
+let pasta = null;   // { handle, assinatura }
+let aLerPasta = false;
+
+async function escolherPasta() {
+  if (!TEM_PASTA) { document.getElementById('f-varios').click(); return; }
+  if (aLerPasta) return;
+  let handle;
+  try {
+    handle = await window.showDirectoryPicker({ id: 'excel', mode: 'read' });
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      console.warn('Não foi possível escolher a pasta:', err);
+      document.getElementById('f-varios').click();
+    }
+    return;
+  }
+  pasta = { handle, assinatura: '' };
+  mostrarPasta();
+  avisoPasta('');
+  aLerPasta = true;
+  try {
+    await comBotaoOcupado(async () => {
+      const files = await ficheirosDaPasta(handle);
+      const { vistos, falhou } = await carregarVarios(files);
+      for (const tipo of ['super', 'arm']) {
+        if (!falhou && !vistos.has(tipo)) erroFicheiro(tipo, 'Não encontrei este ficheiro na pasta "' + handle.name + '".');
+      }
+      if (falhou && !document.querySelector('#upload-section .erro:not([hidden])')) avisoPasta('Alguns ficheiros da pasta "' + handle.name + '" não puderam ser lidos.', true);
+      if (!falhou) pasta.assinatura = assinaturaPasta(files);
+    });
+  } catch (err) {
+    console.warn('Não foi possível ler a pasta:', err);
+    avisoPasta('Não foi possível ler a pasta "' + handle.name + '".', true);
+  } finally {
+    aLerPasta = false;
+  }
+  await guardarPastaDB();
+}
+
+async function ficheirosDaPasta(handle) {
+  const files = [];
+  for await (const item of handle.values()) {
+    if (item.kind === 'file' && /\.xlsx$/i.test(item.name)) files.push(await item.getFile());
+  }
+  return escolherExcel(files);
+}
+
+// Muda se algum Excel da pasta for acrescentado, trocado ou apagado. Evita
+// abrir os ficheiros quando está tudo na mesma.
+function assinaturaPasta(files) {
+  return files.map(f => [f.name, f.lastModified, f.size].join('|')).sort().join('\n');
+}
+
+// Relê a pasta memorizada. Sem clique (ao abrir a app) o browser não deixa
+// pedir autorização: se ela faltar, fica o botão para a pessoa a dar.
+async function atualizarDaPasta(comClique) {
+  if (!pasta || aLerPasta) return;
+  aLerPasta = true;
+  const nome = '"' + pasta.handle.name + '"';
+  try {
+    const modo = { mode: 'read' };
+    let perm = await pasta.handle.queryPermission(modo);
+    if (perm !== 'granted' && comClique) perm = await pasta.handle.requestPermission(modo);
+    if (perm !== 'granted') {
+      avisoPasta(comClique ? 'Sem autorização para ler a pasta ' + nome + '.' : 'Para procurar ficheiros mais recentes na pasta ' + nome + ':', true);
       return;
     }
-    // Só se guarda no dispositivo se a leitura correu bem: guardar um
-    // ficheiro que a app não consegue interpretar faria com que TODOS os
-    // arranques seguintes falhassem a retomar, sem forma óbvia de sair
-    // disso a não ser "Esquecer ficheiros".
-    if (!processFileBuffer(buffer, tipo, file.name)) return;
-    // Guarda os bytes originais no dispositivo (IndexedDB) para a próxima
-    // vez que a app abrir não ser preciso voltar a pedir este ficheiro —
-    // ver secção "Persistência local (IndexedDB)". Isto substitui
-    // automaticamente o que estivesse guardado antes para este tipo.
-    guardarFicheiroDB(tipo, buffer, file.name);
-  };
-  // Sem este onerror, uma falha de leitura (ficheiro removido da pen a
-  // meio, permissões, ficheiro corrompido) não dava sinal nenhum: a app
-  // ficava exatamente na mesma, como se nada tivesse sido clicado.
-  reader.onerror = () => {
-    erroFicheiro(tipo, 'Não foi possível ler o ficheiro "' + file.name + '". Verifica se ainda está acessível e tenta outra vez.');
-  };
-  reader.readAsArrayBuffer(file);
+    const files = await ficheirosDaPasta(pasta.handle);
+    const assinatura = assinaturaPasta(files);
+    if (!comClique && superLoaded && armLoaded && assinatura === pasta.assinatura) { avisoPasta(''); return; }
+    avisoPasta('A atualizar da pasta ' + nome + '…');
+    const { novos, falhou } = await carregarVarios(files, true);
+    if (falhou) { avisoPasta('Alguns ficheiros da pasta ' + nome + ' não puderam ser lidos.', true); return; }
+    pasta.assinatura = assinatura;
+    await guardarPastaDB();
+    if (novos) avisoPasta('Ficheiros atualizados da pasta ' + nome + '.', false, true);
+    else avisoPasta(comClique ? 'Não há ficheiros mais recentes na pasta ' + nome + '.' : '', false, true);
+  } catch (err) {
+    // Pasta apagada ou mudada de sítio, pen retirada, rede em baixo…
+    console.warn('Não foi possível ler a pasta:', err);
+    avisoPasta('Não foi possível ler a pasta ' + nome + '.' + (superLoaded && armLoaded ? ' Continuam os últimos dados guardados.' : ''), true);
+  } finally {
+    aLerPasta = false;
+  }
+}
+
+let avisoPastaTimer;
+function avisoPasta(texto, comBotao, passageiro) {
+  clearTimeout(avisoPastaTimer);
+  document.getElementById('pasta-aviso-t').textContent = texto;
+  document.getElementById('pasta-aviso-b').hidden = !comBotao;
+  document.getElementById('pasta-aviso').hidden = !texto;
+  if (texto && passageiro) avisoPastaTimer = setTimeout(avisoPasta, 6000, '');
+}
+
+function mostrarPasta() {
+  document.getElementById('fic-pasta').textContent = pasta.handle.name;
+  document.getElementById('fic-pasta-l').hidden = false;
+  document.getElementById('btn-atualizar').hidden = false;
+}
+
+async function guardarPastaDB() {
+  try {
+    const db = await abrirFicheirosDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(pasta, 'pasta');
+      tx.oncomplete = resolve;
+      tx.onerror    = () => reject(tx.error);
+    });
+    db.close();
+  } catch (err) {
+    console.warn('Não foi possível memorizar a pasta:', err);
+  }
+}
+
+async function abrirApp() {
+  if (!TEM_PASTA) {
+    document.getElementById('entrada-t').textContent = 'Escolhe os dois ficheiros Excel';
+    document.getElementById('btn-pasta').textContent = 'Escolher os dois ficheiros';
+  }
+  await tentarCarregarGuardado();
+  if (!TEM_PASTA) return;
+  // Enquanto se lia o dispositivo a pessoa pode já ter escolhido outra.
+  const guardada = await lerFicheiroDB('pasta');
+  if (!guardada || pasta) return;
+  pasta = guardada;
+  mostrarPasta();
+  await atualizarDaPasta(false);
 }
 
 // Interpreta os bytes de um ficheiro .xlsx (ler as linhas, encontrar o
@@ -594,10 +825,7 @@ function processFileBuffer(buffer, tipo, fname) {
     erroFicheiro(tipo, 'Não foi possível abrir "' + fname + '" como ficheiro Excel (.xlsx). Verifica o formato do ficheiro.');
     return false;
   }
-  let hRow  = -1;
-  for (let i = 0; i < Math.min(10, raw.length); i++) {
-    if (raw[i].filter(c => String(c).trim().length > 2).length > 3) { hRow = i; break; }
-  }
+  const hRow = linhaCabecalho(raw);
   if (hRow === -1) { erroFicheiro(tipo, 'Não foi possível ler o ficheiro. Verifique o formato.'); return false; }
   const headers = raw[hRow].map(c => String(c).trim());
   const rows    = raw.slice(hRow + 1).filter(r => r.some(c => String(c).trim()));
@@ -623,6 +851,27 @@ function processFileBuffer(buffer, tipo, fname) {
   if (tipo === 'super') processSuperFile(headers, rows, fname);
   else                  processArmFile(headers, rows, fname);
   return true;
+}
+
+// Índice da linha do cabeçalho, ou -1.
+function linhaCabecalho(raw) {
+  return raw.slice(0, 10).findIndex(r => r.filter(c => String(c).trim().length > 2).length > 3);
+}
+
+// De que tipo é um ficheiro, visto só pelas primeiras linhas: 'super', 'arm'
+// ou undefined. preferido desempata, se as colunas servirem para os dois.
+function tipoDoFicheiro(buffer, preferido) {
+  try {
+    const wb  = XLSX.read(buffer, { type: 'array', sheetRows: 10 });
+    const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    return tipoDoCabecalho((raw[linhaCabecalho(raw)] || []).map(c => String(c).trim()), preferido);
+  } catch (err) {
+    return undefined;
+  }
+}
+
+function tipoDoCabecalho(headers, preferido) {
+  return [preferido, 'super', 'arm'].find(tipo => tipo && !validarCabecalho(headers, tipo));
 }
 
 // Colunas mínimas que cada ficheiro tem obrigatoriamente de ter para a app
@@ -961,8 +1210,8 @@ async function guardarFicheiroDB(tipo, arrayBuffer, fname) {
     await new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, 'readwrite');
       const store = tx.objectStore(DB_STORE);
-      store.put({ arrayBuffer, fname }, tipo);
-      store.put({ mapa: tipo === 'super' ? superMap : armMap, fname, versao: versaoDaApp() }, tipo + '-dados');
+      store.put({ arrayBuffer, fname, modificado: modificado[tipo] }, tipo);
+      store.put({ mapa: tipo === 'super' ? superMap : armMap, fname, modificado: modificado[tipo], versao: versaoDaApp() }, tipo + '-dados');
       tx.oncomplete = resolve;
       tx.onerror    = () => reject(tx.error);
     });
@@ -1045,6 +1294,7 @@ async function tentarCarregarGuardado() {
     for (const tipo of ['super', 'arm']) {
       const dados = await lerFicheiroDB(tipo + '-dados', origem);
       if (dados && dados.versao === versaoDaApp()) {
+        modificado[tipo] = dados.modificado || 0;
         aplicarDados(tipo, dados.mapa, dados.fname);
         continue;
       }
@@ -1060,6 +1310,7 @@ async function tentarCarregarGuardado() {
     // com ficheiros grandes.
     await new Promise(requestAnimationFrame);
     for (const [tipo, reg] of porLer) {
+      modificado[tipo] = reg.modificado || 0;
       // Se um ficheiro guardado já não for legível apaga-se o registo —
       // senão o mesmo aviso voltava a aparecer em todos os arranques.
       if (processFileBuffer(reg.arrayBuffer, tipo, reg.fname)) await guardarFicheiroDB(tipo, reg.arrayBuffer, reg.fname);
@@ -1078,13 +1329,13 @@ async function tentarCarregarGuardado() {
 // forma mais segura de repor todo o estado em memória (superMap, armMap,
 // modo de pesquisa, etc.) sem ter de o fazer campo a campo.
 async function esquecerFicheiros() {
-  const confirmado = confirm('Esquecer os ficheiros guardados neste dispositivo? Da próxima vez vai ser preciso carregá-los outra vez.');
+  const confirmado = confirm('Esquecer os ficheiros guardados neste dispositivo e a pasta escolhida? Da próxima vez vai ser preciso carregá-los outra vez.');
   if (!confirmado) return;
   await apagarFicheirosDB();
   location.reload();
 }
 
-window.addEventListener('DOMContentLoaded', tentarCarregarGuardado);
+window.addEventListener('DOMContentLoaded', abrirApp);
 
 
 // Mostra, por baixo do nome do ficheiro, porque é que ele não serviu. Se a
@@ -1104,7 +1355,6 @@ function markLoaded(tipo, fname, info) {
   // ficheiro sem ter de "Esquecer ficheiros" e voltar a carregar os dois.
   const btn = document.querySelector('#z-' + tipo + ' .btn');
   btn.textContent = 'Trocar';
-  btn.classList.add('btn--q');
   erroFicheiro(tipo, '');
 }
 
